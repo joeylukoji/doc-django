@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation Django | Guide complet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F3F4F6; }
+        .sidebar-item { transition: all 0.2s; }
+        .sidebar-item:hover { background-color: #F3F4F6; color: #000; }
+        .sidebar-item.active { color: #000; font-weight: 500; }
+        .stat-card {
+            background: white; border-radius: 16px; padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .stat-card.dark { background: #1F2937; color: white; }
+        .doc-section { scroll-margin-top: 1rem; }
+        .code-block {
+            background: #1F2937; color: #E5E7EB; border-radius: 12px;
+            padding: 1.5rem 1.75rem 1.5rem 1.75rem; padding-top: 2.75rem;
+            font-size: 13px; line-height: 1.75; overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .code-block .comment { color: #6B7280; }
+        .code-block .keyword { color: #C678DD; }
+        .code-block .str { color: #98C379; }
+        .code-block .name { color: #61AFEF; }
+        .code-wrapper { position: relative; margin-bottom: 1.5rem; }
+        .code-wrapper:last-child { margin-bottom: 0; }
+        .code-copy-btn {
+            position: absolute; top: 10px; right: 10px;
+            padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+            background: #374151; color: #E5E7EB; border: none; cursor: pointer;
+            display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+        }
+        .code-copy-btn:hover { background: #4B5563; }
+        .code-copy-btn.copied { background: #059669; color: white; }
+        .code-copy-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+        .tab-btn { padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+        .tab-btn.active { background: #6B7280; color: white; }
+        .tab-btn:not(.active) { color: #6B7280; }
+        .tab-btn:not(.active):hover { background: #F3F4F6; }
+        .search-input {
+            background: white; border: 1px solid #E5E7EB; border-radius: 24px;
+            padding: 8px 16px 8px 40px; font-size: 14px; width: 280px;
+            outline: none; transition: all 0.2s;
+        }
+        .search-input:focus { border-color: #D1D5DB; box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.1); }
+        .upgrade-card { background: #1F2937; border-radius: 16px; padding: 20px; color: white; }
+        .btn-upgrade { background: #374151; color: white; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; transition: all 0.2s; }
+        .btn-upgrade:hover { background: #4B5563; }
+        .icon-circle { width: 32px; height: 32px; border-radius: 50%; background: #F3F4F6; display: flex; align-items: center; justify-content: center; color: #6B7280; }
+        .icon-circle:hover { background: #E5E7EB; }
+        .badge { background: #E5E7EB; color: #374151; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .badge-success { background: #D1FAE5; color: #065F46; }
+        .badge-info { background: #DBEAFE; color: #1E40AF; }
+    </style>
+</head>
+<body class="bg-gray-200 min-h-screen p-4">
+    <div class="max-w-[1400px] mx-auto bg-white rounded-3xl shadow-sm overflow-hidden flex min-h-[800px]">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-gray-100 p-6 flex flex-col overflow-y-auto">
+            <div class="flex items-center gap-2 mb-10">
+                <div class="text-2xl font-bold text-gray-900 tracking-tight">Django Doc</div>
+            </div>
+            
+            <nav class="flex-1 space-y-1">
+                <a href="#intro" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="text-sm">Introduction</span>
+                </a>
+                <a href="#installation" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span class="text-sm">Installation</span>
+                </a>
+                <a href="#modeles" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+                    <span class="text-sm">Modèles</span>
+                </a>
+                <a href="#formulaires" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="text-sm">Formulaires</span>
+                </a>
+                <a href="#auth" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <span class="text-sm">Authentification</span>
+                </a>
+                <a href="#vues-urls" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                    <span class="text-sm">Vues & URLs</span>
+                </a>
+                <a href="#espace-utilisateur" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span class="text-sm">Espace utilisateur</span>
+                </a>
+                <a href="#admin" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span class="text-sm">Admin Django</span>
+                </a>
+                <a href="#cas-figure" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <span class="text-sm">Cas de figure</span>
+                </a>
+                <a href="#templates" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6z"/></svg>
+                    <span class="text-sm">Templates</span>
+                </a>
+                <a href="#static" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2 2H3a2 2 0 01-2-2V5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 012 2h2a2 2 0 002-2v-2a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2z"/></svg>
+                    <span class="text-sm">Fichiers statiques</span>
+                </a>
+                <a href="#config" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                    <span class="text-sm">Configuration</span>
+                </a>
+                <a href="#medias" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span class="text-sm">Médias & uploads</span>
+                </a>
+                <a href="#tests" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="text-sm">Tests</span>
+                </a>
+                <a href="#securite" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <span class="text-sm">Sécurité</span>
+                </a>
+                <a href="#deploiement" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    <span class="text-sm">Déploiement</span>
+                </a>
+                <a href="#composants" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+                    <span class="text-sm">Composants UI</span>
+                </a>
+            </nav>
+            
+            <div class="upgrade-card mt-auto">
+                <h4 class="font-semibold text-sm mb-1">Django 5.x</h4>
+                <p class="text-xs text-gray-400 mb-3 leading-relaxed">Framework web Python — MTV, ORM, auth, admin.</p>
+                <a href="https://docs.djangoproject.com/" target="_blank" rel="noopener" class="btn-upgrade w-full block text-center">Documentation officielle</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8 bg-gray-50/50 overflow-y-auto">
+            
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-2xl font-semibold text-gray-900">Documentation Django</h1>
+                <div class="relative">
+                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input type="text" placeholder="Rechercher..." class="search-input" id="searchDoc">
+                </div>
+            </div>
+
+            <!-- Introduction -->
+            <section id="intro" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Introduction à Django</h2>
+                <p class="text-gray-600 mb-4">Django est un framework web Python « batteries included » : il fournit ORM, authentification, formulaires, admin et templating. Architecture <strong>MTV</strong> (Model – Template – View).</p>
+                <ul class="list-disc list-inside text-gray-600 space-y-1 mb-4">
+                    <li><strong>Modèles</strong> : structure des données (tables BDD)</li>
+                    <li><strong>Vues</strong> : logique métier et réponses HTTP</li>
+                    <li><strong>Templates</strong> : HTML dynamique</li>
+                </ul>
+                <div class="code-block">
+<span class="comment"># Structure type d'un projet Django</span>
+mon_projet/
+├── manage.py
+├── mon_projet/          <span class="comment"># réglages du projet</span>
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+└── mon_app/             <span class="comment"># une application</span>
+    ├── models.py
+    ├── views.py
+    ├── urls.py
+    ├── forms.py
+    └── templates/
+                </div>
+            </section>
+
+            <!-- Installation -->
+            <section id="installation" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Installation et démarrage</h2>
+                <p class="text-gray-600 mb-4">Créer un environnement virtuel, installer Django, puis initialiser un projet et une app.</p>
+                <div class="code-block mb-4">
+<span class="comment"># Créer l'environnement et installer Django</span>
+python -m venv venv
+venv\Scripts\activate    <span class="comment"># Windows</span>
+pip install django
+
+<span class="comment"># Créer le projet et une application</span>
+django-admin startproject mon_projet .
+python manage.py startapp mon_app
+python manage.py migrate
+python manage.py runserver
+                </div>
+                <p class="text-gray-600 mb-2">Pensez à ajouter <code class="badge">mon_app</code> dans <code class="badge">INSTALLED_APPS</code> dans <code>settings.py</code>.</p>
+            </section>
+
+            <!-- Modèles -->
+            <section id="modeles" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Modèles : créer des tables en base</h2>
+                <p class="text-gray-600 mb-4">Les modèles sont des classes Python dans <code>models.py</code>. Chaque attribut = une colonne. Django génère les tables via l’ORM et les migrations.</p>
+                
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Exemple : modèle Article et Catégorie</h3>
+                <div class="code-block mb-4">
+<span class="keyword">from</span> django.db <span class="keyword">import</span> models
+<span class="keyword">from</span> django.contrib.auth.models <span class="keyword">import</span> User
+
+<span class="keyword">class</span> <span class="name">Categorie</span>(models.Model):
+    <span class="comment"># CharField = VARCHAR, max_length obligatoire</span>
+    nom = models.CharField(max_length=100)
+    slug = models.SlugField(unique=<span class="keyword">True</span>)
+
+    <span class="keyword">def</span> <span class="name">__str__</span>(self):
+        <span class="keyword">return</span> self.nom
+
+<span class="keyword">class</span> <span class="name">Article</span>(models.Model):
+    titre = models.CharField(max_length=200)
+    contenu = models.TextField()
+    date_creation = models.DateTimeField(auto_now_add=<span class="keyword">True</span>)
+    publie = models.BooleanField(default=<span class="keyword">False</span>)
+    <span class="comment"># Clé étrangère : plusieurs articles par catégorie</span>
+    categorie = models.ForeignKey(Categorie, on_delete=models.CASCADE, related_name=<span class="str">'articles'</span>)
+    <span class="comment"># Lier l'article à l'utilisateur connecté</span>
+    auteur = models.ForeignKey(User, on_delete=models.CASCADE, related_name=<span class="str">'articles'</span>)
+
+    <span class="keyword">def</span> <span class="name">__str__</span>(self):
+        <span class="keyword">return</span> self.titre
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Champs courants</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead><tr class="text-left text-gray-500 border-b"><th class="pb-2">Champ</th><th class="pb-2">Usage</th></tr></thead>
+                        <tbody class="text-gray-700">
+                            <tr class="border-b"><td class="py-2">CharField(max_length=n)</td><td>Texte court</td></tr>
+                            <tr class="border-b"><td class="py-2">TextField()</td><td>Texte long</td></tr>
+                            <tr class="border-b"><td class="py-2">IntegerField()</td><td>Entier</td></tr>
+                            <tr class="border-b"><td class="py-2">DecimalField(max_digits, decimal_places)</td><td>Montant</td></tr>
+                            <tr class="border-b"><td class="py-2">DateField() / DateTimeField()</td><td>Date / date+heure</td></tr>
+                            <tr class="border-b"><td class="py-2">ForeignKey(Model, on_delete)</td><td>Relation many-to-one</td></tr>
+                            <tr class="border-b"><td class="py-2">ManyToManyField(Model)</td><td>Relation many-to-many</td></tr>
+                            <tr class="border-b"><td class="py-2">EmailField()</td><td>Email validé</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="text-gray-600 mt-4 mb-2">Créer et appliquer les migrations :</p>
+                <div class="code-block">
+python manage.py makemigrations
+python manage.py migrate
+                </div>
+            </section>
+
+            <!-- Formulaires -->
+            <section id="formulaires" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Formulaires : créer et renvoyer des données</h2>
+                <p class="text-gray-600 mb-4">Django fournit des formulaires liés aux modèles (ModelForm) ou génériques (Form). Validation automatique, affichage des erreurs, enregistrement en BDD.</p>
+                
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Définir un formulaire (forms.py)</h3>
+                <div class="code-block mb-4">
+<span class="keyword">from</span> django <span class="keyword">import</span> forms
+<span class="keyword">from</span> .models <span class="keyword">import</span> Article
+
+<span class="keyword">class</span> <span class="name">ArticleForm</span>(forms.ModelForm):
+    <span class="keyword">class</span> <span class="name">Meta</span>:
+        model = Article
+        fields = [<span class="str">'titre'</span>, <span class="str">'contenu'</span>, <span class="str">'publie'</span>, <span class="str">'categorie'</span>]
+        widgets = {
+            <span class="str">'titre'</span>: forms.TextInput(attrs={<span class="str">'class'</span>: <span class="str">'input input-bordered w-full'</span>}),
+            <span class="str">'contenu'</span>: forms.Textarea(attrs={<span class="str">'class'</span>: <span class="str">'textarea textarea-bordered w-full'</span>, <span class="str">'rows'</span>: 5}),
+        }
+
+<span class="comment"># Formulaire d'inscription personnalisé (sans modèle)</span>
+<span class="keyword">class</span> <span class="name">InscriptionForm</span>(forms.Form):
+    username = forms.CharField(max_length=150, label=<span class="str">'Nom d\'utilisateur'</span>)
+    email = forms.EmailField()
+    password = forms.CharField(widget=forms.PasswordInput(), min_length=8)
+    password2 = forms.CharField(widget=forms.PasswordInput(), label=<span class="str">'Confirmer le mot de passe'</span>)
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Vue : afficher le formulaire et traiter le POST</h3>
+                <div class="code-block mb-4">
+<span class="keyword">from</span> django.shortcuts <span class="keyword">import</span> render, redirect
+<span class="keyword">from</span> .forms <span class="keyword">import</span> ArticleForm
+
+<span class="keyword">def</span> <span class="name">creer_article</span>(request):
+    <span class="keyword">if</span> request.method == <span class="str">'POST'</span>:
+        form = ArticleForm(request.POST)
+        <span class="keyword">if</span> form.is_valid():
+            article = form.save(commit=<span class="keyword">False</span>)
+            article.auteur = request.user
+            article.save()
+            <span class="keyword">return</span> redirect(<span class="str">'liste_articles'</span>)
+    <span class="keyword">else</span>:
+        form = ArticleForm()
+    <span class="keyword">return</span> render(request, <span class="str">'mon_app/article_form.html'</span>, {<span class="str">'form'</span>: form})
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Template : afficher le formulaire (HTML réutilisable)</h3>
+                <div class="code-block">
+&lt;form method=<span class="str">"post"</span> action=<span class="str">""</span> class=<span class="str">"space-y-4 max-w-xl"</span>&gt;
+  {% csrf_token %}
+  {{ form.as_p }}
+  <span class="comment">&lt;!-- ou champs un par un : {{ form.titre }} {{ form.titre.errors }} --&gt;</span>
+  &lt;button type=<span class="str">"submit"</span> class=<span class="str">"btn bg-gray-800 text-white"</span>&gt;Enregistrer&lt;/button&gt;
+&lt;/form&gt;
+                </div>
+            </section>
+
+            <!-- Authentification -->
+            <section id="auth" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Authentification : connexion et inscription</h2>
+                <p class="text-gray-600 mb-4">Django fournit <code>django.contrib.auth</code> : modèle User, vues de login/logout, décorateurs <code>@login_required</code>. On ajoute une vue d’inscription personnalisée et des templates.</p>
+                
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">1. URLs d’authentification (projet + app)</h3>
+                <div class="code-block mb-4">
+<span class="comment"># mon_projet/urls.py</span>
+<span class="keyword">from</span> django.contrib <span class="keyword">import</span> admin
+<span class="keyword">from</span> django.urls <span class="keyword">import</span> path, include
+
+urlpatterns = [
+    path(<span class="str">'admin/'</span>, admin.site.urls),
+    path(<span class="str">''</span>, include(<span class="str">'mon_app.urls'</span>)),
+]
+
+<span class="comment"># mon_app/urls.py</span>
+<span class="keyword">from</span> django.urls <span class="keyword">import</span> path
+<span class="keyword">from</span> django.contrib.auth <span class="keyword">import</span> views <span class="keyword">as</span> auth_views
+<span class="keyword">from</span> . <span class="keyword">import</span> views
+
+urlpatterns = [
+    path(<span class="str">'compte/connexion/'</span>, auth_views.LoginView.as_view(template_name=<span class="str">'mon_app/login.html'</span>), name=<span class="str">'login'</span>),
+    path(<span class="str">'compte/deconnexion/'</span>, auth_views.LogoutView.as_view(), name=<span class="str">'logout'</span>),
+    path(<span class="str">'compte/inscription/'</span>, views.inscription, name=<span class="str">'inscription'</span>),
+]
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">2. Paramètres obligatoires pour la connexion (settings.py)</h3>
+                <div class="code-block mb-4">
+LOGIN_URL = <span class="str">'login'</span>
+LOGIN_REDIRECT_URL = <span class="str">'accueil'</span>   <span class="comment"># après connexion</span>
+LOGOUT_REDIRECT_URL = <span class="str">'accueil'</span>  <span class="comment"># après déconnexion</span>
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">3. Vue d’inscription</h3>
+                <div class="code-block mb-4">
+<span class="keyword">from</span> django.contrib.auth <span class="keyword">import</span> login
+<span class="keyword">from</span> django.contrib.auth.models <span class="keyword">import</span> User
+
+<span class="keyword">def</span> <span class="name">inscription</span>(request):
+    <span class="keyword">if</span> request.user.is_authenticated:
+        <span class="keyword">return</span> redirect(<span class="str">'accueil'</span>)
+    <span class="keyword">if</span> request.method == <span class="str">'POST'</span>:
+        form = InscriptionForm(request.POST)
+        <span class="keyword">if</span> form.is_valid():
+            <span class="keyword">if</span> form.cleaned_data[<span class="str">'password'</span>] != form.cleaned_data[<span class="str">'password2'</span>]:
+                form.add_error(<span class="str">'password2'</span>, <span class="str">'Les mots de passe ne correspondent pas.'</span>)
+            <span class="keyword">else</span>:
+                user = User.objects.create_user(
+                    username=form.cleaned_data[<span class="str">'username'</span>],
+                    email=form.cleaned_data[<span class="str">'email'</span>],
+                    password=form.cleaned_data[<span class="str">'password'</span>],
+                )
+                login(request, user)
+                <span class="keyword">return</span> redirect(<span class="str">'accueil'</span>)
+    <span class="keyword">else</span>:
+        form = InscriptionForm()
+    <span class="keyword">return</span> render(request, <span class="str">'mon_app/inscription.html'</span>, {<span class="str">'form'</span>: form})
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">4. Template de connexion (réutilisable)</h3>
+                <div class="code-block mb-4">
+&lt;div class=<span class="str">"min-h-screen flex items-center justify-center bg-gray-100 p-4"</span>&gt;
+  &lt;div class=<span class="str">"stat-card max-w-md w-full"</span>&gt;
+    &lt;h2 class=<span class="str">"text-xl font-semibold text-gray-900 mb-4"</span>&gt;Connexion&lt;/h2&gt;
+    &lt;form method=<span class="str">"post"</span> class=<span class="str">"space-y-4"</span>&gt;
+      {% csrf_token %}
+      {{ form.as_p }}
+      &lt;button type=<span class="str">"submit"</span> class=<span class="str">"btn-upgrade w-full"</span>&gt;Se connecter&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;p class=<span class="str">"mt-4 text-sm text-gray-500"</span>&gt;Pas de compte ? &lt;a href="{% url 'inscription' %}" class="text-gray-800 font-medium"&gt;S'inscrire&lt;/a&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">5. Protéger une vue : accès réservé aux connectés</h3>
+                <div class="code-block mb-4">
+<span class="keyword">from</span> django.contrib.auth.decorators <span class="keyword">import</span> login_required
+
+@login_required
+<span class="keyword">def</span> <span class="name">mon_espace</span>(request):
+    <span class="keyword">return</span> render(request, <span class="str">'mon_app/espace.html'</span>)
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">6. Page d’inscription complète (template Tailwind)</h3>
+                <div class="code-block">
+&lt;div class=<span class="str">"min-h-screen flex items-center justify-center bg-gray-100 p-4"</span>&gt;
+  &lt;div class=<span class="str">"stat-card max-w-md w-full"</span>&gt;
+    &lt;h2 class=<span class="str">"text-xl font-semibold text-gray-900 mb-4"</span>&gt;Inscription&lt;/h2&gt;
+    &lt;form method=<span class="str">"post"</span> class=<span class="str">"space-y-4"</span>&gt;
+      {% csrf_token %}
+      {% for field in form %}
+        &lt;div&gt;
+          &lt;label class=<span class="str">"block text-sm font-medium text-gray-700 mb-1"</span>&gt;{{ field.label }}&lt;/label&gt;
+          {{ field }}
+          {% if field.errors %}&lt;p class=<span class="str">"text-red-500 text-xs mt-1"</span>&gt;{{ field.errors.0 }}&lt;/p&gt;{% endif %}
+        &lt;/div&gt;
+      {% endfor %}
+      &lt;button type=<span class="str">"submit"</span> class=<span class="str">"w-full py-2 px-4 bg-gray-800 text-white rounded-lg hover:bg-gray-700"</span>&gt;S'inscrire&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;p class=<span class="str">"mt-4 text-sm text-gray-500"</span>&gt;Déjà inscrit ? &lt;a href="{% url 'login' %}" class="font-medium text-gray-800"&gt;Se connecter&lt;/a&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+                </div>
+            </section>
+
+            <!-- Vues & URLs -->
+            <section id="vues-urls" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Vues et URLs</h2>
+                <p class="text-gray-600 mb-4">Une vue est une fonction (ou une classe) qui reçoit la <code>request</code> et renvoie une <code>HttpResponse</code>. Les URLs mappent les chemins vers les vues.</p>
+                <div class="code-block mb-4">
+<span class="comment"># mon_app/views.py</span>
+<span class="keyword">from</span> django.shortcuts <span class="keyword">import</span> render, get_object_or_404
+<span class="keyword">from</span> django.http <span class="keyword">import</span> HttpResponse
+
+<span class="keyword">def</span> <span class="name">accueil</span>(request):
+    <span class="keyword">return</span> render(request, <span class="str">'mon_app/accueil.html'</span>)
+
+<span class="keyword">def</span> <span class="name">detail_article</span>(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    <span class="keyword">return</span> render(request, <span class="str">'mon_app/article_detail.html'</span>, {<span class="str">'article'</span>: article})
+
+<span class="comment"># mon_app/urls.py</span>
+urlpatterns = [
+    path(<span class="str">''</span>, views.accueil, name=<span class="str">'accueil'</span>),
+    path(<span class="str">'article/&lt;int:pk&gt;/'</span>, views.detail_article, name=<span class="str">'detail_article'</span>),
+]
+                </div>
+                <p class="text-gray-600">Dans un template : <code>{% url 'detail_article' article.pk %}</code> génère l’URL avec la clé primaire.</p>
+            </section>
+
+            <!-- Espace utilisateur -->
+            <section id="espace-utilisateur" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Afficher les données propres à l’utilisateur</h2>
+                <p class="text-gray-600 mb-4">Pour n’afficher que les données de l’utilisateur connecté, filtrez les requêtes avec <code>request.user</code> (ou le champ ForeignKey vers User).</p>
+                
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Exemple : mes articles, mes commandes</h3>
+                <div class="code-block mb-4">
+@login_required
+<span class="keyword">def</span> <span class="name">mes_articles</span>(request):
+    <span class="comment"># Uniquement les articles dont l'auteur est l'utilisateur connecté</span>
+    articles = Article.objects.filter(auteur=request.user).order_by(<span class="str">'-date_creation'</span>)
+    <span class="keyword">return</span> render(request, <span class="str">'mon_app/mes_articles.html'</span>, {<span class="str">'articles'</span>: articles})
+
+@login_required
+<span class="keyword">def</span> <span class="name">detail_mon_article</span>(request, pk):
+    <span class="comment"># Vérifier que l'article appartient à l'utilisateur (sinon 404)</span>
+    article = get_object_or_404(Article, pk=pk, auteur=request.user)
+    <span class="keyword">return</span> render(request, <span class="str">'mon_app/article_detail.html'</span>, {<span class="str">'article'</span>: article})
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Template : liste et lien vers le détail</h3>
+                <div class="code-block mb-4">
+&lt;div class=<span class="str">"space-y-4"</span>&gt;
+  {% for article in articles %}
+  &lt;div class=<span class="str">"stat-card"</span>&gt;
+    &lt;h3&gt;&lt;a href="{% url 'detail_article' article.pk %}" class="font-medium text-gray-900"&gt;{{ article.titre }}&lt;/a&gt;&lt;/h3&gt;
+    &lt;p class=<span class="str">"text-sm text-gray-500"</span>&gt;{{ article.date_creation|date:"d/m/Y" }}&lt;/p&gt;
+    &lt;p class=<span class="str">"text-gray-600"</span>&gt;{{ article.contenu|truncatewords:30 }}&lt;/p&gt;
+  &lt;/div&gt;
+  {% empty %}
+  &lt;p class=<span class="str">"text-gray-500"</span>&gt;Aucun article.&lt;/p&gt;
+  {% endfor %}
+&lt;/div&gt;
+                </div>
+
+                <p class="text-gray-600">En résumé : toujours filtrer par <code>auteur=request.user</code> (ou le champ lié au User) pour l’espace utilisateur.</p>
+            </section>
+
+            <!-- Admin -->
+            <section id="admin" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Interface d’administration Django</h2>
+                <p class="text-gray-600 mb-4">L’admin permet de gérer les modèles (CRUD) sans coder de vues. Il faut enregistrer les modèles et éventuellement personnaliser les listes et formulaires.</p>
+                
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">1. Créer un superutilisateur</h3>
+                <div class="code-block mb-4">
+python manage.py createsuperuser
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">2. Enregistrer les modèles (admin.py)</h3>
+                <div class="code-block mb-4">
+<span class="keyword">from</span> django.contrib <span class="keyword">import</span> admin
+<span class="keyword">from</span> .models <span class="keyword">import</span> Article, Categorie
+
+<span class="keyword">class</span> <span class="name">ArticleAdmin</span>(admin.ModelAdmin):
+    list_display = [<span class="str">'titre'</span>, <span class="str">'auteur'</span>, <span class="str">'categorie'</span>, <span class="str">'publie'</span>, <span class="str">'date_creation'</span>]
+    list_filter = [<span class="str">'publie'</span>, <span class="str">'categorie'</span>]
+    search_fields = [<span class="str">'titre'</span>, <span class="str">'contenu'</span>]
+    list_editable = [<span class="str">'publie'</span>]
+    date_hierarchy = <span class="str">'date_creation'</span>
+
+admin.site.register(Article, ArticleAdmin)
+admin.site.register(Categorie)
+                </div>
+
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Options utiles de ModelAdmin</h3>
+                <ul class="list-disc list-inside text-gray-600 space-y-1">
+                    <li><code>list_display</code> : colonnes affichées dans la liste</li>
+                    <li><code>list_filter</code> : filtres dans la barre latérale</li>
+                    <li><code>search_fields</code> : recherche sur ces champs</li>
+                    <li><code>list_editable</code> : champs modifiables directement dans la liste</li>
+                    <li><code>readonly_fields</code> : champs en lecture seule dans le formulaire</li>
+                    <li><code>ordering</code> : ordre par défaut</li>
+                </ul>
+                <p class="text-gray-600 mt-4">Accès admin : <code>/admin/</code>. Seuls les utilisateurs avec <code>is_staff=True</code> (et superuser) y ont accès.</p>
+            </section>
+
+            <!-- Cas de figure -->
+            <section id="cas-figure" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Cas de figure importants</h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Messages flash (feedback utilisateur)</h3>
+                        <div class="code-block mb-2">
+<span class="keyword">from</span> django.contrib <span class="keyword">import</span> messages
+messages.success(request, <span class="str">'Article enregistré !'</span>)
+messages.error(request, <span class="str">'Erreur.'</span>)
+<span class="keyword">return</span> redirect(<span class="str">'liste_articles'</span>)
+                        </div>
+                        <p class="text-sm text-gray-500">Template : <code>{% if messages %} {% for m in messages %} {{ m }} {% endfor %} {% endif %}</code></p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Pagination</h3>
+                        <div class="code-block">
+<span class="keyword">from</span> django.core.paginator <span class="keyword">import</span> Paginator
+articles = Article.objects.all()
+paginator = Paginator(articles, 10)
+page = request.GET.get(<span class="str">'page'</span>, 1)
+page_obj = paginator.get_page(page)
+<span class="keyword">return</span> render(request, <span class="str">'mon_app/liste.html'</span>, {<span class="str">'page_obj'</span>: page_obj})
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">Template : boucle sur <code>page_obj</code>, liens avec <code>page_obj.has_previous</code>, <code>page_obj.next_page_number</code>, etc.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Vue basée sur une classe (CBV) : liste et détail</h3>
+                        <div class="code-block">
+<span class="keyword">from</span> django.views.generic <span class="keyword">import</span> ListView, DetailView
+
+<span class="keyword">class</span> <span class="name">ArticleListView</span>(ListView):
+    model = Article
+    context_object_name = <span class="str">'articles'</span>
+    paginate_by = 10
+
+<span class="keyword">class</span> <span class="name">ArticleDetailView</span>(DetailView):
+    model = Article
+    context_object_name = <span class="str">'article'</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">URL : <code>path('article/', ArticleListView.as_view(), name='liste_articles')</code>, <code>path('article/&lt;int:pk&gt;/', ArticleDetailView.as_view(), name='detail_article')</code>.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Requêtes courantes (ORM)</h3>
+                        <div class="code-block">
+Article.objects.all()
+Article.objects.filter(publie=<span class="keyword">True</span>)
+Article.objects.get(pk=1)
+Article.objects.filter(auteur=request.user).count()
+Article.objects.order_by(<span class="str">'-date_creation'</span>)[:5]
+Article.objects.select_related(<span class="str">'categorie'</span>, <span class="str">'auteur'</span>)  <span class="comment"># évite N+1</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Redirection selon le type d’utilisateur</h3>
+                        <div class="code-block">
+<span class="keyword">if</span> request.user.is_staff:
+    <span class="keyword">return</span> redirect(<span class="str">'admin:index'</span>)
+<span class="keyword">return</span> redirect(<span class="str">'mon_espace'</span>)
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Template de base (base.html) réutilisable</h3>
+                        <div class="code-block">
+&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;{% block title %}Mon site{% endblock %}&lt;/title&gt;
+  &lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body class="bg-gray-100 min-h-screen"&gt;
+  {% if user.is_authenticated %}
+    &lt;a href="{% url 'logout' %}"&gt;Déconnexion&lt;/a&gt; | &lt;a href="{% url 'mes_articles' %}"&gt;Mes articles&lt;/a&gt;
+  {% else %}
+    &lt;a href="{% url 'login' %}"&gt;Connexion&lt;/a&gt; | &lt;a href="{% url 'inscription' %}"&gt;Inscription&lt;/a&gt;
+  {% endif %}
+  &lt;main class="container mx-auto p-4"&gt;
+    {% if messages %}
+      {% for m in messages %}&lt;p class="badge"&gt;{{ m }}&lt;/p&gt;{% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Templates -->
+            <section id="templates" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Templates Django</h2>
+                <p class="text-gray-600 mb-4">Le langage de templates permet d’afficher des variables, des boucles et des conditions. Héritage avec <code>{% extends %}</code> et <code>{% block %}</code>.</p>
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Héritage et blocs</h3>
+                <div class="code-block mb-4">
+<span class="comment">{# base.html #}</span>
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;body&gt;
+  &lt;nav&gt;...&lt;/nav&gt;
+  {% block content %}{% endblock %}
+  {% block scripts %}{% endblock %}
+&lt;/body&gt;&lt;/html&gt;
+
+<span class="comment">{# page.html #}</span>
+{% extends <span class="str">'base.html'</span> %}
+{% block title %}Ma page{% endblock %}
+{% block content %}
+  &lt;h1&gt;{{ titre }}&lt;/h1&gt;
+  {% for item in liste %}
+    &lt;p&gt;{{ item.nom }}&lt;/p&gt;
+  {% empty %}
+    &lt;p&gt;Aucun élément.&lt;/p&gt;
+  {% endfor %}
+{% endblock %}
+                </div>
+                <h3 class="font-semibold text-gray-800 mt-4 mb-2">Filtres et tags utiles</h3>
+                <div class="code-block mb-4">
+{{ variable|default:<span class="str">"vide"</span> }}
+{{ date|date:<span class="str">"d/m/Y"</span> }}
+{{ texte|truncatewords:20 }}
+{{ valeur|length }}
+{% url <span class="str">'nom_vue'</span> arg %}
+{% include <span class="str">'partial.html'</span> with obj=item %}
+{% if user.is_authenticated %}...{% endif %}
+                </div>
+            </section>
+
+            <!-- Fichiers statiques -->
+            <section id="static" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Fichiers statiques (CSS, JS, images)</h2>
+                <p class="text-gray-600 mb-4">CSS, JavaScript et images : les servir via <code>STATIC_URL</code> et le tag <code>{% static %}</code>.</p>
+                <div class="code-block mb-4">
+<span class="comment"># settings.py</span>
+STATIC_URL = <span class="str">'/static/'</span>
+STATICFILES_DIRS = [BASE_DIR / <span class="str">'static'</span>]   <span class="comment"># optionnel : dossiers globaux</span>
+<span class="comment"># En production : STATIC_ROOT = BASE_DIR / 'staticfiles'</span>
+
+<span class="comment"># Dans le template</span>
+{% load static %}
+&lt;link rel=<span class="str">"stylesheet"</span> href=<span class="str">"{% static 'css/style.css' %}"</span>&gt;
+&lt;script src=<span class="str">"{% static 'js/app.js' %}"</span>&gt;&lt;/script&gt;
+&lt;img src=<span class="str">"{% static 'images/logo.png' %}"</span> alt=<span class="str">"Logo"</span>&gt;
+                </div>
+                <p class="text-gray-600">Structure : <code>static/css/</code>, <code>static/js/</code>, <code>static/images/</code> à la racine ou dans chaque app sous <code>mon_app/static/mon_app/</code>.</p>
+            </section>
+
+            <!-- Configuration -->
+            <section id="config" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Configuration et variables d’environnement</h2>
+                <p class="text-gray-600 mb-4">Ne jamais mettre de secrets dans le code. Utiliser un fichier <code>.env</code> (avec <code>python-decouple</code> ou <code>django-environ</code>) et l’ignorer dans Git.</p>
+                <div class="code-block mb-4">
+<span class="comment"># .env (à la racine, ne pas commiter)</span>
+SECRET_KEY=xxx
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+DATABASE_URL=sqlite:///db.sqlite3
+
+<span class="comment"># settings.py (avec python-decouple: pip install python-decouple)</span>
+<span class="keyword">from</span> decouple <span class="keyword">import</span> config
+SECRET_KEY = config(<span class="str">'SECRET_KEY'</span>)
+DEBUG = config(<span class="str">'DEBUG'</span>, default=<span class="keyword">False</span>, cast=bool)
+ALLOWED_HOSTS = config(<span class="str">'ALLOWED_HOSTS'</span>, default=<span class="str">''</span>).split(<span class="str">','</span>)
+                </div>
+            </section>
+
+            <!-- Médias -->
+            <section id="medias" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Médias et uploads (fichiers utilisateur)</h2>
+                <p class="text-gray-600 mb-4">Fichiers envoyés par les utilisateurs (photos, PDF…) : <code>FileField</code> / <code>ImageField</code>, <code>MEDIA_URL</code>, <code>MEDIA_ROOT</code>, et servir les fichiers en dev.</p>
+                <div class="code-block mb-4">
+<span class="comment"># settings.py</span>
+MEDIA_URL = <span class="str">'/media/'</span>
+MEDIA_ROOT = BASE_DIR / <span class="str">'media'</span>
+
+<span class="comment"># urls.py (projet) — en dev uniquement pour servir les médias</span>
+<span class="keyword">from</span> django.conf <span class="keyword">import</span> settings
+<span class="keyword">from</span> django.conf.urls.static <span class="keyword">import</span> static
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+<span class="comment"># models.py</span>
+photo = models.ImageField(upload_to=<span class="str">'profils/%Y/%m/'</span>, blank=<span class="keyword">True</span>)
+fichier = models.FileField(upload_to=<span class="str">'documents/'</span>, blank=<span class="keyword">True</span>)
+                </div>
+                <div class="code-block mb-4">
+<span class="comment"># Formulaire avec fichier : enctype obligatoire</span>
+&lt;form method=<span class="str">"post"</span> enctype=<span class="str">"multipart/form-data"</span>&gt;
+  {% csrf_token %}
+  {{ form.as_p }}
+  &lt;button type=<span class="str">"submit"</span>&gt;Envoyer&lt;/button&gt;
+&lt;/form&gt;
+
+<span class="comment"># Vue : request.FILES</span>
+form = MonForm(request.POST, request.FILES)
+                </div>
+            </section>
+
+            <!-- Tests -->
+            <section id="tests" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Tests</h2>
+                <p class="text-gray-600 mb-4">Écrire des tests dans <code>tests.py</code> (ou <code>tests/</code>). Lancer avec <code>python manage.py test</code>.</p>
+                <div class="code-block mb-4">
+<span class="keyword">from</span> django.test <span class="keyword">import</span> TestCase, Client
+<span class="keyword">from</span> django.urls <span class="keyword">import</span> reverse
+<span class="keyword">from</span> .models <span class="keyword">import</span> Article
+
+<span class="keyword">class</span> <span class="name">ArticleTestCase</span>(TestCase):
+    <span class="keyword">def</span> <span class="name">setUp</span>(self):
+        self.client = Client()
+
+    <span class="keyword">def</span> <span class="name">test_liste_articles</span>(self):
+        response = self.client.get(reverse(<span class="str">'liste_articles'</span>))
+        self.assertEqual(response.status_code, 200)
+
+    <span class="keyword">def</span> <span class="name">test_creation_article</span>(self):
+        self.assertEqual(Article.objects.count(), 0)
+        Article.objects.create(titre=<span class="str">'Test'</span>, contenu=<span class="str">'...'</span>)
+        self.assertEqual(Article.objects.count(), 1)
+                </div>
+            </section>
+
+            <!-- Sécurité -->
+            <section id="securite" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Sécurité : bonnes pratiques</h2>
+                <ul class="text-gray-600 space-y-2 mb-4">
+                    <li><strong>CSRF</strong> : toujours utiliser <code>{% csrf_token %}</code> dans les formulaires POST et activer le middleware CSRF (par défaut).</li>
+                    <li><strong>XSS</strong> : les variables dans les templates sont échappées automatiquement ; utiliser <code>|safe</code> seulement si le contenu est de confiance.</li>
+                    <li><strong>Validation</strong> : valider côté serveur (formulaires Django) ; ne jamais se fier au seul JavaScript.</li>
+                    <li><strong>Mots de passe</strong> : jamais en clair ; Django utilise des hash (PBKDF2 par défaut).</li>
+                    <li><strong>DEBUG</strong> : mettre <code>DEBUG = False</code> en production.</li>
+                    <li><strong>ALLOWED_HOSTS</strong> : renseigner les domaines autorisés en production.</li>
+                </ul>
+                <div class="code-block mb-4">
+<span class="comment"># Décorateur pour vérifier que l'utilisateur est propriétaire</span>
+<span class="keyword">from</span> django.core.exceptions <span class="keyword">import</span> PermissionDenied
+
+<span class="keyword">def</span> <span class="name">user_owns_article</span>(view_func):
+    <span class="keyword">def</span> <span class="name">wrap</span>(request, *args, **kwargs):
+        article = get_object_or_404(Article, pk=kwargs[<span class="str">'pk'</span>])
+        <span class="keyword">if</span> article.auteur != request.user:
+            <span class="keyword">raise</span> PermissionDenied
+        <span class="keyword">return</span> view_func(request, *args, **kwargs)
+    <span class="keyword">return</span> wrap
+                </div>
+            </section>
+
+            <!-- Déploiement -->
+            <section id="deploiement" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Déploiement : checklist</h2>
+                <ul class="text-gray-600 space-y-2 mb-4">
+                    <li><code>DEBUG = False</code>, <code>ALLOWED_HOSTS</code> correct.</li>
+                    <li><code>SECRET_KEY</code> unique et dans l’environnement.</li>
+                    <li>Base de données : PostgreSQL/MySQL en prod (pas SQLite pour un site public).</li>
+                    <li><code>python manage.py collectstatic</code> pour rassembler les statiques dans <code>STATIC_ROOT</code>.</li>
+                    <li>Servir l’app avec Gunicorn (ou uWSGI) derrière Nginx.</li>
+                    <li>HTTPS et en-têtes de sécurité (HSTS, etc.).</li>
+                </ul>
+                <div class="code-block mb-4">
+<span class="comment"># Collecter les fichiers statiques avant déploiement</span>
+python manage.py collectstatic --noinput
+
+<span class="comment"># Exemple lancement Gunicorn</span>
+gunicorn mon_projet.wsgi:application --bind 0.0.0.0:8000
+                </div>
+            </section>
+
+            <!-- Composants réutilisables (style DaisyUI / design doc) -->
+            <section id="composants" class="doc-section stat-card mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Composants réutilisables (Tailwind)</h2>
+                <p class="text-gray-600 mb-4">Classes à réutiliser dans vos templates pour garder le même style que cette doc (cartes, boutons, badges, champs).</p>
+                <div class="code-block mb-4">
+<span class="comment">/* Bouton principal (comme btn-upgrade) */</span>
+class="py-2 px-4 bg-gray-800 text-white rounded-lg hover:bg-gray-700"
+
+<span class="comment">/* Carte de contenu (stat-card) */</span>
+class="bg-white rounded-2xl p-6 shadow-sm"
+
+<span class="comment">/* Champ formulaire */</span>
+class="w-full border border-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-gray-300 focus:border-gray-400"
+
+<span class="comment">/* Badge statut */</span>
+class="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm"   <span class="comment">/* ou badge-success / badge-info */</span>
+
+<span class="comment">/* Ligne de tableau au survol */</span>
+class="border-b border-gray-100 hover:bg-gray-50 transition"
+                </div>
+                <p class="text-gray-500 text-sm">Pour aller plus loin : intégrer DaisyUI via CDN ou npm et utiliser <code>btn</code>, <code>input-bordered</code>, <code>card</code>, etc.</p>
+            </section>
+
+            <!-- Récap -->
+            <div class="stat-card dark mt-6">
+                <h3 class="font-semibold mb-2">Récapitulatif</h3>
+                <ul class="text-gray-300 text-sm space-y-1">
+                    <li>Modèles : définir les tables dans <code>models.py</code>, puis <code>makemigrations</code> et <code>migrate</code>.</li>
+                    <li>Formulaires : <code>ModelForm</code> ou <code>Form</code>, <code>form.is_valid()</code> puis <code>form.save()</code> ou création manuelle.</li>
+                    <li>Auth : <code>LoginView</code> / <code>LogoutView</code>, vue d’inscription personnalisée, <code>@login_required</code>.</li>
+                    <li>Espace utilisateur : filtrer par <code>request.user</code> (ou champ ForeignKey User).</li>
+                    <li>Admin : <code>admin.site.register(Model, ModelAdmin)</code>, <code>list_display</code>, <code>list_filter</code>, <code>search_fields</code>.</li>
+                    <li>Templates : <code>{% extends %}</code>, <code>{% block %}</code>, <code>{% load static %}</code>, filtres <code>|date</code>, <code>|truncatewords</code>.</li>
+                    <li>Statiques : <code>STATIC_URL</code>, <code>{% static 'chemin' %}</code> ; médias : <code>MEDIA_ROOT</code>, <code>enctype="multipart/form-data"</code>.</li>
+                    <li>Config : variables d’environnement (.env), <code>DEBUG=False</code> et <code>ALLOWED_HOSTS</code> en prod.</li>
+                    <li>Tests : <code>TestCase</code>, <code>Client</code>, <code>reverse()</code> ; déploiement : <code>collectstatic</code>, Gunicorn.</li>
+                </ul>
+            </div>
+            
+        </main>
+    </div>
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', function(e) {
+                const id = this.getAttribute('href').slice(1);
+                if (id && document.getElementById(id)) {
+                    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+        const search = document.getElementById('searchDoc');
+        if (search) {
+            search.addEventListener('input', function() {
+                const q = this.value.toLowerCase();
+                document.querySelectorAll('.doc-section').forEach(section => {
+                    const text = section.textContent.toLowerCase();
+                    section.style.display = text.includes(q) || !q ? '' : 'none';
+                });
+            });
+        }
+        // Bouton copier sur chaque bloc de code
+        const copyIcon = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>';
+        const checkIcon = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+        document.querySelectorAll('.code-block').forEach(block => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'code-wrapper';
+            block.parentNode.insertBefore(wrapper, block);
+            wrapper.appendChild(block);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'code-copy-btn';
+            btn.setAttribute('aria-label', 'Copier le code');
+            btn.innerHTML = copyIcon + '<span>Copier</span>';
+            wrapper.appendChild(btn);
+            btn.addEventListener('click', function() {
+                const text = block.innerText || block.textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    btn.classList.add('copied');
+                    btn.innerHTML = checkIcon + '<span>Copié !</span>';
+                    setTimeout(() => {
+                        btn.classList.remove('copied');
+                        btn.innerHTML = copyIcon + '<span>Copier</span>';
+                    }, 2000);
+                }).catch(() => {
+                    btn.textContent = 'Erreur';
+                    setTimeout(() => { btn.innerHTML = copyIcon + '<span>Copier</span>'; }, 1500);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
